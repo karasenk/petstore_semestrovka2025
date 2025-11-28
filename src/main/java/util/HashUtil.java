@@ -1,12 +1,11 @@
 package util;
+import at.favre.lib.crypto.bcrypt.BCrypt;
 
-/**
- * Этот утилитный класс должен реализовывать
- * единственный метод -- хэширование пароля
- */
 public class HashUtil {
     public static String hashPassword(String password) {
-        //todo здесь должна быть ваша домашка...
-        return password;
+        return BCrypt.withDefaults().hashToString(12, password.toCharArray());
+    }
+    public static boolean verifyPassword(String plainPassword, String hashedPassword){
+        return BCrypt.verifyer().verify(plainPassword.toCharArray(), hashedPassword).verified;
     }
 }

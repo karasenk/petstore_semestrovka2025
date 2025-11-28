@@ -1,16 +1,16 @@
 package servlet;
 
-import dao.DataClass;
+import dao.UserDao;
 import entity.UserEntity;
 import service.UserService;
 import service.UserServiceImpl;
 
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
 /**
@@ -23,33 +23,34 @@ public class LoginServlet extends HttpServlet {
 
     @Override
     public void init() {
-        this.userService = new UserServiceImpl(new DataClass());
+        this.userService = new UserServiceImpl(new UserDao());
     }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.getRequestDispatcher("src/main//webapp/html/login_page.html").forward(req, resp);
+        req.getRequestDispatcher(req.getContextPath() + "jsp/login_page.jsp").forward(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String username = req.getParameter("username");
+        String email = req.getParameter("email");
         String password = req.getParameter("password");
 
-        if (username == null || username.trim().isBlank()
+        if (email == null || email.trim().isBlank()
                 || password == null || password.isEmpty()) {
-            resp.sendRedirect("/login?error=Username and password are required");
+            resp.sendRedirect(req.getContextPath() + "/login?error=Username and password are required");
+            return;
         }
 
-        UserEntity user = userService.authenticateUser(username, password);
-
+        UserEntity user = userService.authenticateUser(email.trim(), password.trim());
         if (user == null) {
-            resp.sendRedirect("/login?error=User does not exist");
+            resp.sendRedirect("/login?error=Wrong password or email");
         } else {
             HttpSession session = req.getSession();
             session.setAttribute("user", user);
-
             resp.sendRedirect("/index");
+            String mew = "мяу";
+            req.setAttribute("mew", mew);
         }
     }
 }

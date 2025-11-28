@@ -1,14 +1,32 @@
 package service;
 
-import dao.DataClass;
+import dao.UserDao;
+import util.HashUtil;
 import entity.UserEntity;
-import lombok.RequiredArgsConstructor;
 
-@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-    private final DataClass dataClass;
+    private final UserDao userDao;
 
-    public UserEntity authenticateUser(String username, String password) {
-        return dataClass.getUser(username, password);
+    public UserServiceImpl(UserDao userDao){
+        this.userDao = userDao;
+    }
+    public UserEntity authenticateUser(String email, String password) {
+        UserEntity user = userDao.get(email);
+        if (user == null){
+            System.out.println("no user with such email");
+            return null;
+        }
+        if (HashUtil.verifyPassword(password, user.getHashPassword())){
+            return user;
+        }
+        System.out.println("wrong password");
+        return null;
+    }
+    public boolean registrateUser(String email, String password){
+        return userDao.create(email, HashUtil.hashPassword(password));
+    }
+    public boolean isEmailTaken(String email){
+        UserEntity user = userDao.get(email);
+        return user != null;
     }
 }
