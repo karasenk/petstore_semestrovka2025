@@ -3,7 +3,6 @@ package servlet;
 import dao.UserDao;
 import entity.UserEntity;
 import service.UserService;
-import service.UserServiceImpl;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -13,9 +12,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
-/**
- * Этот сервлет позволяет аутентифицировать пользователя
- */
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
 
@@ -23,7 +19,7 @@ public class LoginServlet extends HttpServlet {
 
     @Override
     public void init() {
-        this.userService = new UserServiceImpl(new UserDao());
+        this.userService = new UserService(new UserDao());
     }
 
     @Override
@@ -44,13 +40,11 @@ public class LoginServlet extends HttpServlet {
 
         UserEntity user = userService.authenticateUser(email.trim(), password.trim());
         if (user == null) {
-            resp.sendRedirect("/login?error=Wrong password or email");
+            resp.sendRedirect(req.getContextPath() + "/login?error=Wrong password or email");
         } else {
             HttpSession session = req.getSession();
-            session.setAttribute("user", user);
-            resp.sendRedirect("/index");
-            String mew = "мяу";
-            req.setAttribute("mew", mew);
+            session.setAttribute("user", user.getId());
+            resp.sendRedirect(req.getContextPath() + "/items");
         }
     }
 }

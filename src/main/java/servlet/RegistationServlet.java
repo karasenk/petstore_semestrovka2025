@@ -2,7 +2,6 @@ package servlet;
 
 import dao.UserDao;
 import service.UserService;
-import service.UserServiceImpl;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -17,7 +16,7 @@ public class RegistationServlet extends HttpServlet {
     private UserService userService;
 
     public void init() {
-        this.userService = new UserServiceImpl(new UserDao());
+        this.userService = new UserService(new UserDao());
     }
 
     @Override
@@ -61,8 +60,8 @@ public class RegistationServlet extends HttpServlet {
             }
 
             HttpSession session = req.getSession();
-            session.setAttribute("user", email);
-            resp.sendRedirect("/index");
+            session.setAttribute("user", userService.getUserId(email));
+            resp.sendRedirect(req.getContextPath() + "/items");
         }
     }
 }

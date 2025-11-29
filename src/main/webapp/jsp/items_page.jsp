@@ -1,25 +1,40 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <html>
     <head>
         <title> Товары </title>
     </head>
     <body>
-        <table border="1" cellpadding="5" cellspacing="5">
-            <c:forEach var="item" items="${items}">
-                <tr>
-                    <td>
-                        <h3>${2 + 2}</h3>
-                    </td>
-                    <img src="img/${item.getId()}.jpg">
-                </tr>
+        <jsp:include page="/jsp/header.jsp"/>
+        <form method="post" action="${pageContext.request.contextPath}/items">
+            <c:forEach var="tag" items="${tags}">
+                <c:choose>
+                    <c:when test="${fn:contains(selected_tags, tag.id)}">
+                        <input type="checkbox" name="checkbox_tags" id="${tag.id}" value="${tag.id}" checked="checked">
+                    </c:when>
+                    <c:otherwise>
+                        <input type="checkbox" name="checkbox_tags" id="${tag.id}" value="${tag.id}">
+                    </c:otherwise>
+                </c:choose>
+                <label for="${tag.id}"> ${tag.name} </label><br>
             </c:forEach>
-        </table>
-            <c:if test="${currentPage != 1}">
-                <td><a href="items.do?page=${currentPage - 1}"> ← </a></td>
-            </c:if>
-            <c:if test="${currentPage lt noOfPages}">
-                <td><a href="items.do?page=${currentPage + 1}"> → </a></td>
-            </c:if>
+            <br>
+            <input type="submit" value="Применить фильтр">
+        </form>
+
+        <c:forEach var="item" items="${items}">
+            <div onclick="window.location.href='item_details?id=${item.id}'">
+                <h3>${item.name}</h3>
+                <img style="width:150px;" src="${pageContext.request.contextPath}/img/${item.id}.jpg">
+            </div>
+        </c:forEach>
+
+        <c:if test="${currentPage != 1}">
+            <a href="${pageContext.request.contextPath}/items?page=${currentPage - 1}"> ← </a>
+        </c:if>
+        <c:if test="${currentPage < noOfPages}">
+            <a href="${pageContext.request.contextPath}/items?page=${currentPage + 1}"> → </a>
+        </c:if>
     </body>
 </html>

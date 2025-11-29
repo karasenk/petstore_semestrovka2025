@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+<%@ page contentType="text/html; charset=UTF-8" %>
 <html lang="ru">
 <head>
     <meta charset="UTF-8" lang="ru">
     <title>&#128007; Регистрация &#128007;</title>
 </head>
 <body>
-<a href="/login"> Вход </a>
+<a href="${pageContext.request.contextPath}/login"> Вход </a>
 <form method="post" action="/registration">
     <p>
         <input type="email" name="email" id="email" placeholder="почта">

@@ -18,17 +18,18 @@ public class AuthorisationFilter extends HttpFilter {
                          ServletResponse resp,
                          FilterChain chain) throws IOException, ServletException {
         String requestURI = ((HttpServletRequest) req).getRequestURI();
+        String contextPath = ((HttpServletRequest) req).getContextPath();
         System.out.println(requestURI);
-        if (requestURI.equals("/index")
-                || requestURI.equals("/registration")
-                || requestURI.equals("/login")
-                || requestURI.equals("/items")){
+        if (requestURI.equals(contextPath + "/index")
+                || requestURI.equals(contextPath + "/registration")
+                || requestURI.equals(contextPath + "/login")
+        ){
             chain.doFilter(req, resp);
         } else {
             HttpSession session = ((HttpServletRequest) req).getSession(false);
 
             if (session == null || session.getAttribute("user") == null) {
-                ((HttpServletResponse) resp).sendRedirect("/login");
+                ((HttpServletResponse) resp).sendRedirect(contextPath + "/login");
             } else {
                 chain.doFilter(req, resp);
             }
